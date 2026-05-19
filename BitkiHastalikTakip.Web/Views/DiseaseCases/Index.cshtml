@@ -1,0 +1,709 @@
+﻿@model List<BitkiHastalikTakip.Web.Models.VakaDto>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Vaka Listesi | CropGuard";
+
+    var bitkiListesi = Model?
+        .Where(x => !string.IsNullOrWhiteSpace(x.BitkiAdi))
+        .Select(x => x.BitkiAdi)
+        .Distinct()
+        .OrderBy(x => x)
+        .ToList() ?? new List<string>();
+
+    var riskListesi = Model?
+        .Where(x => !string.IsNullOrWhiteSpace(x.RiskLevel))
+        .Select(x => x.RiskLevel)
+        .Distinct()
+        .OrderBy(x => x)
+        .ToList() ?? new List<string>();
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #242424;
+            --green: #00e676;
+            --green-2: #2ecc71;
+            --danger: #ff3b3b;
+            --warning: #ffc107;
+            --muted: #a7a7a7;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 10%, rgba(0,230,118,0.10), transparent 30%), radial-gradient(circle at 90% 90%, rgba(46,204,113,0.10), transparent 28%), var(--bg-main);
+            color: #f4f4f4;
+            font-family: "Segoe UI", system-ui, sans-serif;
+        }
+
+        .app-shell {
+            display: grid;
+            grid-template-columns: 270px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: rgba(18,18,18,0.84);
+            border-right: 1px solid var(--border);
+            padding: 28px 22px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            backdrop-filter: blur(18px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 38px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--green), var(--green-2));
+            display: grid;
+            place-items: center;
+            color: #06110b;
+            font-weight: 900;
+            box-shadow: 0 0 38px rgba(0,230,118,0.30);
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 18px;
+        }
+
+        .brand-text span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 14px;
+            color: #cfcfcf;
+            text-decoration: none;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            transition: 0.18s ease;
+            font-weight: 650;
+        }
+
+            .nav-link-custom:hover,
+            .nav-link-custom.active {
+                background: rgba(0,230,118,0.12);
+                color: var(--green);
+            }
+
+        .logout-link {
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            bottom: 24px;
+            color: #ff9c9c;
+            background: rgba(255,59,59,0.08);
+        }
+
+        .main-content {
+            padding: 34px 42px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 26px;
+        }
+
+        .page-title h1 {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: -1.4px;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--green), var(--green-2));
+            color: #06110b;
+            border: none;
+            border-radius: 16px;
+            padding: 12px 18px;
+            font-weight: 900;
+            text-decoration: none;
+            box-shadow: 0 18px 45px rgba(0,230,118,0.18);
+        }
+
+            .btn-green:hover {
+                color: #06110b;
+                filter: brightness(1.06);
+                transform: translateY(-1px);
+            }
+
+        .api-error {
+            background: rgba(255,59,59,0.12);
+            border: 1px solid rgba(255,59,59,0.35);
+            color: #ffaaaa;
+            padding: 14px 16px;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            font-weight: 650;
+        }
+
+        .filter-panel {
+            background: linear-gradient(180deg, rgba(255,255,255,0.035), transparent), rgba(24,24,24,0.96);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 22px;
+            box-shadow: 0 20px 70px rgba(0,0,0,0.24);
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+            .filter-header h5 {
+                margin: 0;
+                font-weight: 850;
+                letter-spacing: -0.3px;
+            }
+
+            .filter-header span {
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.9fr 0.9fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-label {
+            color: #d6d6d6;
+            font-size: 13px;
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .filter-control {
+            width: 100%;
+            height: 46px;
+            border-radius: 15px;
+            background: #151515;
+            color: #f4f4f4;
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 0 14px;
+            outline: none;
+        }
+
+            .filter-control:focus {
+                border-color: rgba(0,230,118,0.52);
+                box-shadow: 0 0 0 4px rgba(0,230,118,0.10);
+            }
+
+        .btn-reset {
+            height: 46px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.055);
+            color: #e2e2e2;
+            font-weight: 800;
+            padding: 0 16px;
+        }
+
+            .btn-reset:hover {
+                color: var(--green);
+                border-color: rgba(0,230,118,0.35);
+            }
+
+        .table-panel {
+            background: linear-gradient(180deg, rgba(255,255,255,0.035), transparent), rgba(24,24,24,0.96);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 24px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.32);
+        }
+
+        .table {
+            color: #f4f4f4;
+            margin-bottom: 0;
+            table-layout: fixed;
+            width: 100%;
+            --bs-table-bg: transparent;
+            --bs-table-color: #f4f4f4;
+            --bs-table-border-color: rgba(255,255,255,0.07);
+            --bs-table-striped-bg: transparent;
+            --bs-table-hover-bg: rgba(0,230,118,0.06);
+        }
+
+            .table,
+            .table tbody,
+            .table tr,
+            .table td,
+            .table th {
+                background-color: transparent !important;
+                color: #f4f4f4 !important;
+            }
+
+                .table thead th {
+                    color: #9f9f9f !important;
+                    border-bottom: 1px solid rgba(255,255,255,0.10);
+                    font-size: 13px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    padding: 16px 14px;
+                    vertical-align: middle;
+                }
+
+                .table tbody tr {
+                    background: rgba(18,18,18,0.62) !important;
+                    transition: 0.18s ease;
+                }
+
+                    .table tbody tr:hover {
+                        background: rgba(0,230,118,0.06) !important;
+                    }
+
+                .table tbody td {
+                    border-bottom: 1px solid rgba(255,255,255,0.07);
+                    padding: 17px 14px;
+                    vertical-align: middle;
+                }
+
+        .col-vaka {
+            width: 36%;
+        }
+
+        .col-risk {
+            width: 13%;
+        }
+
+        .col-konum {
+            width: 13%;
+        }
+
+        .col-ai {
+            width: 13%;
+        }
+
+        .col-tarih {
+            width: 13%;
+        }
+
+        .col-islem {
+            width: 12%;
+        }
+
+        .text-center-col {
+            text-align: center;
+        }
+
+        .case-main {
+            font-weight: 850;
+            color: #ffffff;
+        }
+
+        .case-sub {
+            color: #b5b5b5;
+            font-size: 13px;
+            margin-top: 4px;
+            line-height: 1.45;
+            max-width: 520px;
+        }
+
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 850;
+            font-size: 12px;
+            white-space: nowrap;
+            min-width: 88px;
+        }
+
+        .risk-kritik, .risk-yüksek {
+            background: rgba(255,59,59,0.14);
+            color: #ff8f8f !important;
+            border: 1px solid rgba(255,59,59,0.34);
+        }
+
+            .risk-kritik::before, .risk-yüksek::before {
+                content: "●";
+                color: var(--danger);
+                animation: pulse 1s infinite;
+            }
+
+        .risk-orta {
+            background: rgba(255,193,7,0.14);
+            color: #ffd76b !important;
+            border: 1px solid rgba(255,193,7,0.34);
+        }
+
+        .risk-düşük {
+            background: rgba(0,230,118,0.12);
+            color: var(--green) !important;
+            border: 1px solid rgba(0,230,118,0.30);
+        }
+
+        @@keyframes pulse {
+            0% {
+                opacity: 0.35;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.35;
+            }
+        }
+
+        .confidence-wrap {
+            min-width: 115px;
+            max-width: 135px;
+            margin: 0 auto;
+        }
+
+        .confidence-text {
+            font-weight: 850;
+            margin-bottom: 6px;
+            color: #ffffff;
+            text-align: left;
+        }
+
+        .progress {
+            height: 7px;
+            background: #161616;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, var(--green), var(--green-2));
+            border-radius: 999px;
+        }
+
+        .date-cell {
+            line-height: 1.45;
+            color: #e8e8e8;
+            white-space: nowrap;
+        }
+
+        .action-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .icon-action {
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.06);
+            color: #e4e4e4 !important;
+            text-decoration: none;
+            transition: 0.18s ease;
+            font-size: 16px;
+        }
+
+            .icon-action:hover {
+                color: var(--green) !important;
+                border-color: rgba(0,230,118,0.38);
+                background: rgba(0,230,118,0.10);
+                transform: translateY(-1px);
+            }
+
+        .icon-delete {
+            color: #ff9c9c !important;
+            border-color: rgba(255,59,59,0.26);
+        }
+
+            .icon-delete:hover {
+                color: #ffffff !important;
+                background: rgba(255,59,59,0.18);
+                border-color: rgba(255,59,59,0.48);
+            }
+
+        .empty-state {
+            color: var(--muted);
+            padding: 42px;
+            text-align: center;
+            border: 1px dashed rgba(255,255,255,0.14);
+            border-radius: 22px;
+        }
+
+        .hidden-row {
+            display: none !important;
+        }
+
+        .result-count {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">CG</div>
+                <div class="brand-text">
+                    <strong>CropGuard</strong>
+                    <span>AgriTech Panel</span>
+                </div>
+            </div>
+
+            <a class="nav-link-custom" href="/Home/Index">📊 Dashboard</a>
+            <a class="nav-link-custom active" href="/DiseaseCases/Index">🌱 Vaka Listesi</a>
+            <a class="nav-link-custom" href="/DiseaseCases/Create">➕ Yeni Vaka</a>
+            <a class="nav-link-custom" href="/DiseaseCases/Relations">🧬 Bitki-Hastalık</a>
+
+            <a class="nav-link-custom logout-link" href="/Account/Logout">↩ Çıkış Yap</a>
+        </aside>
+
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title">
+                    <h1>Hastalık Vaka Listesi</h1>
+                    <p>API üzerinden gelen tüm tarımsal hastalık kayıtları</p>
+                </div>
+
+                <a class="btn-green" href="/DiseaseCases/Create">+ Yeni Vaka Ekle</a>
+            </div>
+
+            @if (ViewBag.ErrorMessage != null)
+            {
+                <div class="api-error">
+                    @ViewBag.ErrorMessage
+                </div>
+            }
+
+            <section class="filter-panel">
+                <div class="filter-header">
+                    <h5><i class="bi bi-funnel"></i> Akıllı Filtreleme Paneli</h5>
+                    <span>Bitki, risk ve metin bazlı hızlı arama</span>
+                </div>
+
+                <div class="filter-grid">
+                    <div>
+                        <div class="filter-label">Arama</div>
+                        <input id="searchInput" class="filter-control" type="text" placeholder="Bitki, hastalık, konum veya belirti ara..." />
+                    </div>
+
+                    <div>
+                        <div class="filter-label">Bitki Türü</div>
+                        <select id="plantFilter" class="filter-control">
+                            <option value="">Tüm Bitkiler</option>
+                            @foreach (var bitki in bitkiListesi)
+                            {
+                                <option value="@bitki.ToLower()">@bitki</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="filter-label">Risk Seviyesi</div>
+                        <select id="riskFilter" class="filter-control">
+                            <option value="">Tüm Riskler</option>
+                            @foreach (var risk in riskListesi)
+                            {
+                                <option value="@risk.ToLower()">@risk</option>
+                            }
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn-reset" onclick="resetFilters()">
+                        Temizle
+                    </button>
+                </div>
+
+                <div class="result-count">
+                    Görüntülenen kayıt: <strong id="visibleCount">0</strong>
+                </div>
+            </section>
+
+            <div class="table-panel">
+                @if (Model != null && Model.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <colgroup>
+                                <col class="col-vaka" />
+                                <col class="col-risk" />
+                                <col class="col-konum" />
+                                <col class="col-ai" />
+                                <col class="col-tarih" />
+                                <col class="col-islem" />
+                            </colgroup>
+
+                            <thead>
+                                <tr>
+                                    <th>Vaka</th>
+                                    <th class="text-center-col">Risk</th>
+                                    <th>Konum</th>
+                                    <th class="text-center-col">AI Güven</th>
+                                    <th>Tarih</th>
+                                    <th class="text-center-col">İşlem</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="caseTableBody">
+                                @foreach (var item in Model)
+                                {
+                                    var riskClass = "risk-" + item.RiskLevel.ToLower().Replace("ı", "i");
+                                    var searchableText = $"{item.BitkiAdi} {item.HastalikAdi} {item.Location} {item.SymptomDescription} {item.RiskLevel}".ToLower();
+
+                                    <tr class="case-row"
+                                        data-plant="@item.BitkiAdi.ToLower()"
+                                        data-risk="@item.RiskLevel.ToLower()"
+                                        data-search="@searchableText">
+                                        <td>
+                                            <div class="case-main">@item.BitkiAdi — @item.HastalikAdi</div>
+                                            <div class="case-sub">@item.SymptomDescription</div>
+                                        </td>
+
+                                        <td class="text-center-col">
+                                            <span class="risk-badge @riskClass">@item.RiskLevel</span>
+                                        </td>
+
+                                        <td>@item.Location</td>
+
+                                        <td class="text-center-col">
+                                            <div class="confidence-wrap">
+                                                <div class="confidence-text">%@item.AiConfidence</div>
+                                                <div class="progress">
+                                                    <div class="progress-bar" style="width:@item.AiConfidence%"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="date-cell">
+                                                @item.CreatedDate.ToString("dd.MM.yyyy")<br />
+                                                @item.CreatedDate.ToString("HH:mm")
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            <div class="action-area">
+                                                <a class="icon-action" href="/DiseaseCases/Details/@item.Id" title="Detay">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+
+                                                <a class="icon-action" href="/DiseaseCases/Edit/@item.Id" title="Düzenle">
+                                                    <i class="bi bi-pencil-square"></i>
+                                                </a>
+
+                                                <a class="icon-action icon-delete" href="/DiseaseCases/Delete/@item.Id"
+                                                   title="Sil"
+                                                   onclick="return confirm('Bu vakayı silmek istediğinize emin misiniz?');">
+                                                    <i class="bi bi-trash3"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        Henüz hastalık vakası bulunmuyor. Yeni vaka ekleyerek sistemi başlatabilirsiniz.
+                    </div>
+                }
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const plantFilter = document.getElementById("plantFilter");
+        const riskFilter = document.getElementById("riskFilter");
+        const visibleCount = document.getElementById("visibleCount");
+
+        function applyFilters() {
+            const searchValue = searchInput.value.toLowerCase().trim();
+            const plantValue = plantFilter.value.toLowerCase();
+            const riskValue = riskFilter.value.toLowerCase();
+
+            const rows = document.querySelectorAll(".case-row");
+            let count = 0;
+
+            rows.forEach(row => {
+                const rowSearch = row.dataset.search || "";
+                const rowPlant = row.dataset.plant || "";
+                const rowRisk = row.dataset.risk || "";
+
+                const matchesSearch = searchValue === "" || rowSearch.includes(searchValue);
+                const matchesPlant = plantValue === "" || rowPlant === plantValue;
+                const matchesRisk = riskValue === "" || rowRisk === riskValue;
+
+                if (matchesSearch && matchesPlant && matchesRisk) {
+                    row.classList.remove("hidden-row");
+                    count++;
+                } else {
+                    row.classList.add("hidden-row");
+                }
+            });
+
+            visibleCount.textContent = count;
+        }
+
+        function resetFilters() {
+            searchInput.value = "";
+            plantFilter.value = "";
+            riskFilter.value = "";
+            applyFilters();
+        }
+
+        if (searchInput && plantFilter && riskFilter) {
+            searchInput.addEventListener("input", applyFilters);
+            plantFilter.addEventListener("change", applyFilters);
+            riskFilter.addEventListener("change", applyFilters);
+            applyFilters();
+        }
+    </script>
+</body>
+</html>

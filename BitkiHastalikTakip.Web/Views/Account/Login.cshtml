@@ -1,0 +1,357 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Giriş | AI Destekli Bitki Hastalık Takip Otomasyonu";
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #242424;
+            --green: #00e676;
+            --green-soft: rgba(0, 230, 118, 0.14);
+            --green-border: rgba(0, 230, 118, 0.38);
+            --text-main: #f4f4f4;
+            --text-muted: #a7a7a7;
+            --input-bg: #151515;
+            --danger: #ff3b3b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: radial-gradient(circle at 12% 18%, rgba(0, 230, 118, 0.18), transparent 32%), radial-gradient(circle at 88% 88%, rgba(46, 204, 113, 0.14), transparent 28%), linear-gradient(135deg, #0c0c0c 0%, #121212 45%, #09150f 100%);
+            color: var(--text-main);
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+        }
+
+        .login-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1.08fr 0.92fr;
+        }
+
+        .hero-panel {
+            padding: 74px 78px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .hero-panel::before {
+                content: "";
+                position: absolute;
+                width: 520px;
+                height: 520px;
+                border-radius: 50%;
+                border: 1px solid rgba(0, 230, 118, 0.08);
+                right: 95px;
+                bottom: 80px;
+            }
+
+            .hero-panel::after {
+                content: "";
+                position: absolute;
+                width: 1px;
+                height: 100%;
+                right: 0;
+                top: 0;
+                background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.12), transparent);
+            }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: fit-content;
+            padding: 10px 17px;
+            border: 1px solid var(--green-border);
+            border-radius: 999px;
+            background: var(--green-soft);
+            color: var(--green);
+            font-weight: 700;
+            margin-bottom: 30px;
+            box-shadow: 0 0 35px rgba(0, 230, 118, 0.08);
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            display: inline-block;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 16px rgba(0, 230, 118, 0.8);
+            flex-shrink: 0;
+        }
+
+        .hero-title {
+            max-width: 780px;
+            font-size: clamp(48px, 6.4vw, 88px);
+            line-height: 0.92;
+            font-weight: 900;
+            letter-spacing: -3px;
+            margin-bottom: 32px;
+        }
+
+            .hero-title span {
+                color: var(--green);
+                text-shadow: 0 0 32px rgba(0, 230, 118, 0.28);
+            }
+
+        .hero-text {
+            max-width: 720px;
+            color: #d0d0d0;
+            font-size: 19px;
+            line-height: 1.78;
+            margin-bottom: 0;
+        }
+
+        .feature-row {
+            display: flex;
+            gap: 18px;
+            margin-top: 48px;
+            flex-wrap: wrap;
+        }
+
+        .feature-card {
+            min-width: 170px;
+            padding: 20px 20px 18px;
+            border-radius: 24px;
+            background: rgba(36, 36, 36, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 24px 70px rgba(0,0,0,0.32);
+            backdrop-filter: blur(16px);
+            transition: 0.2s ease;
+        }
+
+            .feature-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(0, 230, 118, 0.28);
+                box-shadow: 0 28px 80px rgba(0, 230, 118, 0.08);
+            }
+
+            .feature-card strong {
+                display: block;
+                font-size: 24px;
+                color: #ffffff;
+                margin-bottom: 8px;
+                letter-spacing: -0.6px;
+            }
+
+            .feature-card span {
+                color: #a8a8a8;
+                font-size: 13px;
+                line-height: 1.45;
+            }
+
+        .login-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+            background: rgba(10, 10, 10, 0.42);
+            backdrop-filter: blur(20px);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 455px;
+            padding: 42px 40px;
+            border-radius: 34px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.045), transparent), rgba(36, 36, 36, 0.94);
+            border: 1px solid rgba(255,255,255,0.11);
+            box-shadow: 0 34px 110px rgba(0,0,0,0.58), 0 0 70px rgba(0, 230, 118, 0.08);
+        }
+
+        .logo-mark {
+            width: 61px;
+            height: 61px;
+            border-radius: 19px;
+            background: linear-gradient(135deg, #00e676, #2ecc71);
+            display: grid;
+            place-items: center;
+            color: #07110b;
+            font-size: 29px;
+            font-weight: 950;
+            margin-bottom: 28px;
+            box-shadow: 0 0 44px rgba(0,230,118,0.36);
+        }
+
+        .login-card h2 {
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+            font-size: 34px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 15.5px;
+        }
+
+        .form-label {
+            color: #e2e2e2;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            background: var(--input-bg);
+            border: 1px solid rgba(255,255,255,0.11);
+            color: #fff;
+            border-radius: 17px;
+            padding: 14px 16px;
+            height: 56px;
+            font-weight: 500;
+        }
+
+            .form-control::placeholder {
+                color: #888888;
+                opacity: 1;
+            }
+
+            .form-control:focus {
+                background: #181818;
+                color: #fff;
+                border-color: var(--green);
+                box-shadow: 0 0 0 0.25rem rgba(0, 230, 118, 0.16);
+            }
+
+        .btn-login {
+            width: 100%;
+            border: none;
+            border-radius: 18px;
+            padding: 15px 18px;
+            margin-top: 12px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00e676, #2ecc71);
+            color: #07110b;
+            box-shadow: 0 20px 52px rgba(0, 230, 118, 0.26);
+            transition: 0.18s ease;
+        }
+
+            .btn-login:hover {
+                filter: brightness(1.06);
+                transform: translateY(-1px);
+            }
+
+        .error-box {
+            padding: 13px 15px;
+            border-radius: 15px;
+            background: rgba(255, 59, 59, 0.12);
+            border: 1px solid rgba(255, 59, 59, 0.35);
+            color: #ff9c9c;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .login-hint {
+            margin-top: 24px;
+            color: #8f8f8f;
+            font-size: 13px;
+        }
+
+            .login-hint strong {
+                color: #d8d8d8;
+            }
+    </style>
+</head>
+
+<body>
+    <main class="login-shell">
+        <section class="hero-panel">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="hero-badge-dot"></span>
+                    <span>AI Destekli Tarımsal Risk İzleme</span>
+                </div>
+
+                <h1 class="hero-title">
+                    Bitki hastalıklarında <span>akıllı takip</span> dönemi.
+                </h1>
+
+                <p class="hero-text">
+                    Hastalık vakalarını merkezi olarak kaydedin, risk seviyelerini izleyin,
+                    bitki-hastalık ilişkilerini yönetin ve tüm verileri API tabanlı güvenli mimariyle takip edin.
+                </p>
+
+                <div class="feature-row">
+                    <div class="feature-card">
+                        <strong>Web Servis</strong>
+                        <span>API tabanlı güvenli veri akışı</span>
+                    </div>
+
+                    <div class="feature-card">
+                        <strong>Veri Tabanı</strong>
+                        <span>İlişkisel kayıt yönetimi</span>
+                    </div>
+
+                    <div class="feature-card">
+                        <strong>Risk Analizi</strong>
+                        <span>AI güven skoru ve takip</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="login-panel">
+            <div class="login-card">
+                <div class="logo-mark">AI</div>
+
+                <h2>Yönetim Paneli</h2>
+                <p>AI Destekli Bitki Hastalık Takip Otomasyonu</p>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="error-box">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                <form method="post" asp-controller="Account" asp-action="Login">
+                    <div class="mb-3">
+                        <label class="form-label">Kullanıcı Adı</label>
+                        <input type="text" name="username" class="form-control" placeholder="admin" autocomplete="off" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Şifre</label>
+                        <input type="password" name="password" class="form-control" placeholder="1234" required />
+                    </div>
+
+                    <button type="submit" class="btn-login">
+                        Sisteme Giriş Yap
+                    </button>
+                </form>
+
+                <div class="login-hint">
+                    Demo giriş: <strong>admin</strong> / <strong>1234</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

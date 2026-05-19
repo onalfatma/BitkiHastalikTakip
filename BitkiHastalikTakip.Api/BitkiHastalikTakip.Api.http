@@ -1,0 +1,6 @@
+@BitkiHastalikTakip.Api_HostAddress = http://localhost:5216
+
+GET {{BitkiHastalikTakip.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
